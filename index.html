@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🌙 Celestial Moon Tracker - Advanced Edition</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
+      :root {
+        --primary: #6366f1;
+        --secondary: #8b5cf6;
+        --accent: #f59e0b;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --dark: #0f172a;
+        --dark-2: #1e293b;
+        --dark-3: #334155;
+        --light: #f8fafc;
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --border: #475569;
+        --glass: rgba(255, 255, 255, 0.05);
+        --glass-border: rgba(255, 255, 255, 0.1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background: linear-gradient(
+          135deg,
+          #0f172a 0%,
+          #1e293b 25%,
+          #0f172a 50%,
+          #1e293b 75%,
+          #0f172a 100%
+        );
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      @keyframes gradientShift {
+        0%,
+        100% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+      }
+
+      /* Animated Background Stars */
+      .stars {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .star {
+        position: absolute;
+        background: white;
+        border-radius: 50%;
+        animation: twinkle 3s infinite;
+      }
+
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.3;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.2);
+        }
+      }
+
+      /* Navigation */
+      .nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--glass-border);
+      }
+
+      .nav-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: var(--primary);
+      }
+
+      .logo::before {
+        content: "🌙";
+        font-size: 1.5rem;
+        animation: rotate 8s linear infinite;
+      }
+
+      @keyframes rotate {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Main Container */
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 6rem 2rem 2rem;
+        position: relative;
+        z-index: 10;
+      }
+
+      /* Hero Section */
+      .hero {
+        text-align: center;
+        margin-bottom: 4rem;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        font-weight: 700;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6, #f59e0b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 1rem;
+        line-height: 1.1;
+      }
+
+      .hero p {
+        font-size: 1.25rem;
+        color: var(--text-muted);
+        max-width: 600px;
+        margin: 0 auto 2rem;
+        line-height: 1.6;
+      }
+
+      /* Glass Card System */
+      .glass-card {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        backdrop-filter: blur(20px);
+        padding: 2rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .glass-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.1),
+          transparent
+        );
+        transition: left 0.8s;
+      }
+
+      .glass-card:hover::before {
+        left: 100%;
+      }
+
+      .glass-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 35px 70px -12px rgba(0, 0, 0, 0.6);
+      }
+
+      /* Current Moon Display */
+      .current-moon {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 3rem;
+        align-items: center;
+        margin-bottom: 3rem;
+      }
+
+      .moon-visual {
+        position: relative;
+        width: 300px;
+        height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(
+          circle,
+          rgba(99, 102, 241, 0.1),
+          rgba(139, 92, 246, 0.05)
+        );
+        border-radius: 50%;
+        border: 2px solid var(--glass-border);
+      }
+
+      .moon-icon {
+        font-size: 8rem;
+        position: relative;
+        z-index: 2;
+        filter: drop-shadow(0 0 30px rgba(99, 102, 241, 0.5));
+        animation: moonFloat 6s ease-in-out infinite;
+      }
+
+      @keyframes moonFloat {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-15px);
+        }
+      }
+
+      .moon-glow {
+        position: absolute;
+        inset: -50px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(99, 102, 241, 0.2),
+          transparent 70%
+        );
+        animation: pulse 4s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.5;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.8;
+          transform: scale(1.1);
+        }
+      }
+
+      .moon-info h2 {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .moon-date {
+        font-size: 1.25rem;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+      }
+
+      .moon-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+
+      .stat-item {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 1rem;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        text-align: center;
+      }
+
+      .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        display: block;
+      }
+
+      .stat-label {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+      }
+
+      /* Controls */
+      .controls {
+        display: flex;
+        gap: 1rem;
+        margin: 2rem 0;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .btn {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border: none;
+        padding: 0.75rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        font-size: 1rem;
+      }
+
+      .btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        transition: left 0.5s;
+      }
+
+      .btn:hover::before {
+        left: 100%;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+      }
+
+      .btn-secondary {
+        background: linear-gradient(135deg, var(--accent), #f97316);
+      }
+
+      .btn-secondary:hover {
+        box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+      }
+
+      /* Forecast Grid */
+      .forecast-section {
+        margin-top: 3rem;
+      }
+
+      .section-title {
+        text-align: center;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .forecast-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 1.5rem;
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .forecast-grid.show {
+        max-height: 1000px;
+        opacity: 1;
+      }
+
+      .day-card {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .day-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          var(--primary),
+          var(--secondary),
+          var(--accent)
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .day-card:hover::before {
+        opacity: 1;
+      }
+
+      .day-card:hover {
+        transform: translateY(-8px);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .day-date {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+        font-weight: 500;
+      }
+
+      .day-moon {
+        font-size: 3.5rem;
+        margin: 1rem 0;
+        display: block;
+        filter: drop-shadow(0 0 15px rgba(99, 102, 241, 0.3));
+      }
+
+      .day-phase {
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+      }
+
+      .day-illumination {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        background: rgba(255, 255, 255, 0.05);
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        display: inline-block;
+      }
+
+      /* Location Widget */
+      .location-widget {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1rem;
+        backdrop-filter: blur(20px);
+        z-index: 1000;
+        max-width: 280px;
+        transition: all 0.3s ease;
+      }
+
+      .location-widget:hover {
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .location-title {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .location-coords {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        font-family: "Courier New", monospace;
+      }
+
+      /* Loading Animation */
+      .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(99, 102, 241, 0.3);
+        border-radius: 50%;
+        border-top-color: var(--primary);
+        animation: spin 1s ease-in-out infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .current-moon {
+          grid-template-columns: 1fr;
+          text-align: center;
+          gap: 2rem;
+        }
+
+        .moon-visual {
+          width: 250px;
+          height: 250px;
+          margin: 0 auto;
+        }
+
+        .moon-icon {
+          font-size: 6rem;
+        }
+
+        .moon-info h2 {
+          font-size: 2.5rem;
+        }
+
+        .location-widget {
+          position: static;
+          margin: 2rem auto 0;
+          max-width: 100%;
+        }
+
+        .controls {
+          justify-content: center;
+        }
+
+        .forecast-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      /* Advanced Visual Effects */
+      .shooting-star {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: white;
+        border-radius: 50%;
+        animation: shooting 3s linear infinite;
+      }
+
+      @keyframes shooting {
+        0% {
+          transform: translateX(-100px) translateY(-100px);
+          opacity: 1;
+        }
+        100% {
+          transform: translateX(300px) translateY(300px);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Animated Background -->
+    <div class="stars" id="stars"></div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+      <div class="nav-content">
+        <div class="logo">Celestial Moon Tracker</div>
+        <div style="color: var(--text-muted); font-size: 0.875rem">
+          Advanced Lunar Analytics
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+      <!-- Hero Section -->
+      <div class="hero">
+        <h1>Celestial Moon Phase Tracker</h1>
+        <p>
+          Experience the moon's journey through space with precision astronomy
+          calculations and stunning visualizations
+        </p>
+      </div>
+
+      <!-- Current Moon Phase -->
+      <div class="glass-card">
+        <div class="current-moon" id="currentMoon">
+          <div class="moon-visual">
+            <div class="moon-glow"></div>
+            <span class="moon-icon" id="currentMoonIcon">🌕</span>
+          </div>
+          <div class="moon-info">
+            <h2 id="currentMoonName">Full Moon</h2>
+            <div class="moon-date" id="currentDate">Loading...</div>
+            <div class="moon-stats">
+              <div class="stat-item">
+                <span class="stat-value" id="illumination">100%</span>
+                <div class="stat-label">Illuminated</div>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value" id="age">14.8</span>
+                <div class="stat-label">Days Old</div>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value" id="distance">384k</span>
+                <div class="stat-label">km Away</div>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value" id="nextPhase">3d</span>
+                <div class="stat-label">Next Phase</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+          <button class="btn" onclick="toggleForecast()">
+            <span id="toggleText">🔮 Show 7-Day Forecast</span>
+          </button>
+          <button class="btn btn-secondary" onclick="getUserLocation()">
+            📍 Use My Location
+          </button>
+          <button
+            class="btn"
+            onclick="refreshMoonData()"
+            style="background: linear-gradient(135deg, var(--success), #059669)"
+          >
+            🔄 Refresh Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Forecast Section -->
+      <div class="forecast-section">
+        <h2 class="section-title">7-Day Lunar Forecast</h2>
+        <div class="forecast-grid" id="forecastGrid">
+          <!-- Forecast cards will be generated here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Location Widget -->
+    <div class="location-widget" id="locationWidget">
+      <div class="location-title">🌍 Current Location</div>
+      <div class="location-coords" id="locationCoords">
+        Detecting location...
+      </div>
+    </div>
+
+    <script>
+      // Enhanced Moon Phase Calculator with more precise algorithms
+      class MoonPhaseCalculator {
+        constructor() {
+          this.synodicMonth = 29.53058867; // More precise synodic month
+          this.knownNewMoon = new Date("2000-01-06T18:14:00Z"); // Known new moon
+        }
+
+        // Calculate moon phase for any date
+        getMoonPhase(date) {
+          const timeDiff = date.getTime() - this.knownNewMoon.getTime();
+          const daysDiff = timeDiff / (1000 * 60 * 60 * 24);
+          const cycles = daysDiff / this.synodicMonth;
+          const phase = (cycles - Math.floor(cycles)) * this.synodicMonth;
+
+          return {
+            age: phase,
+            illumination: this.getIllumination(phase),
+            name: this.getPhaseName(phase),
+            icon: this.getPhaseIcon(phase),
+            distance: this.getMoonDistance(date),
+            nextPhase: this.getNextPhaseTime(phase),
+          };
+        }
+
+        getIllumination(age) {
+          // More accurate illumination calculation
+          const angle = (age / this.synodicMonth) * 2 * Math.PI;
+          const illumination = (1 - Math.cos(angle)) / 2;
+          return Math.round(illumination * 1000) / 10; // One decimal place
+        }
+
+        getPhaseName(age) {
+          if (age < 1.84566) return "New Moon";
+          if (age < 5.53699) return "Waxing Crescent";
+          if (age < 9.22831) return "First Quarter";
+          if (age < 12.91963) return "Waxing Gibbous";
+          if (age < 16.61096) return "Full Moon";
+          if (age < 20.30228) return "Waning Gibbous";
+          if (age < 23.99361) return "Third Quarter";
+          if (age < 27.68493) return "Waning Crescent";
+          return "New Moon";
+        }
+
+        getPhaseIcon(age) {
+          const icons = {
+            "New Moon": "🌑",
+            "Waxing Crescent": "🌒",
+            "First Quarter": "🌓",
+            "Waxing Gibbous": "🌔",
+            "Full Moon": "🌕",
+            "Waning Gibbous": "🌖",
+            "Third Quarter": "🌗",
+            "Waning Crescent": "🌘",
+          };
+          return icons[this.getPhaseName(age)] || "🌙";
+        }
+
+        getMoonDistance(date) {
+          // Simplified moon distance calculation (varies between 356k - 407k km)
+          const days =
+            (date.getTime() - this.knownNewMoon.getTime()) /
+            (1000 * 60 * 60 * 24);
+          const anomaly = (days / 27.55455) * 2 * Math.PI; // Anomalistic month
+          const distance = 384400 + 21000 * Math.cos(anomaly); // Approximate distance in km
+          return Math.round(distance / 1000) + "k";
+        }
+
+        getNextPhaseTime(currentAge) {
+          const phases = [0, 7.38, 14.77, 22.15, 29.53];
+          for (let phase of phases) {
+            if (currentAge < phase) {
+              return Math.ceil(phase - currentAge) + "d";
+            }
+          }
+          return Math.ceil(29.53 - currentAge) + "d";
+        }
+      }
+
+      // Initialize calculator
+      const moonCalc = new MoonPhaseCalculator();
+      let forecastVisible = false;
+      let userLocation = { lat: 0, lon: 0 };
+
+      // Create animated background stars
+      function createStars() {
+        const starsContainer = document.getElementById("stars");
+        const numStars = 100;
+
+        for (let i = 0; i < numStars; i++) {
+          const star = document.createElement("div");
+          star.className = "star";
+          star.style.left = Math.random() * 100 + "%";
+          star.style.top = Math.random() * 100 + "%";
+          star.style.width = Math.random() * 3 + 1 + "px";
+          star.style.height = star.style.width;
+          star.style.animationDelay = Math.random() * 3 + "s";
+          starsContainer.appendChild(star);
+        }
+
+        // Add shooting stars occasionally
+        setInterval(() => {
+          if (Math.random() < 0.1) {
+            // 10% chance every interval
+            createShootingStar();
+          }
+        }, 5000);
+      }
+
+      function createShootingStar() {
+        const star = document.createElement("div");
+        star.className = "shooting-star";
+        star.style.left = Math.random() * 100 + "%";
+        star.style.top = Math.random() * 50 + "%";
+        document.getElementById("stars").appendChild(star);
+
+        setTimeout(() => {
+          star.remove();
+        }, 3000);
+      }
+
+      // Enhanced date formatting
+      function formatDate(date) {
+        const options = {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZoneName: "short",
+        };
+        return date.toLocaleDateString("en-US", options);
+      }
+
+      function formatShortDate(date) {
+        const options = {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+        };
+        return date.toLocaleDateString("en-US", options);
+      }
+
+      // Update current moon phase display
+      function updateCurrentMoon() {
+        const today = new Date();
+        const moonData = moonCalc.getMoonPhase(today);
+
+        document.getElementById("currentDate").textContent = formatDate(today);
+        document.getElementById("currentMoonIcon").textContent = moonData.icon;
+        document.getElementById("currentMoonName").textContent = moonData.name;
+        document.getElementById("illumination").textContent =
+          moonData.illumination + "%";
+        document.getElementById("age").textContent = moonData.age.toFixed(1);
+        document.getElementById("distance").textContent = moonData.distance;
+        document.getElementById("nextPhase").textContent = moonData.nextPhase;
+
+        // Add special effects for full moon
+        if (moonData.name === "Full Moon") {
+          document.getElementById("currentMoonIcon").style.filter =
+            "drop-shadow(0 0 40px rgba(245, 158, 11, 0.8))";
+        }
+      }
+
+      // Generate and display 7-day forecast
+      function generateForecast() {
+        const forecastGrid = document.getElementById("forecastGrid");
+        forecastGrid.innerHTML = "";
+
+        for (let i = 1; i <= 7; i++) {
+          const date = new Date();
+          date.setDate(date.getDate() + i);
+          const moonData = moonCalc.getMoonPhase(date);
+
+          const dayCard = document.createElement("div");
+          dayCard.className = "day-card";
+          dayCard.style.animationDelay = i * 0.1 + "s";
+          dayCard.innerHTML = `
+                    <div class="day-date">${formatShortDate(date)}</div>
+                    <span class="day-moon">${moonData.icon}</span>
+                    <div class="day-phase">${moonData.name}</div>
+                    <div class="day-illumination">${
+                      moonData.illumination
+                    }% lit</div>
+                `;
+
+          forecastGrid.appendChild(dayCard);
+
+          // Add entrance animation
+          setTimeout(() => {
+            dayCard.style.opacity = "1";
+            dayCard.style.transform = "translateY(0)";
+          }, i * 100);
+        }
+      }
+
+      // Toggle forecast display
+      function toggleForecast() {
+        const forecastGrid = document.getElementById("forecastGrid");
+        const toggleText = document.getElementById("toggleText");
+
+        if (!forecastVisible) {
+          generateForecast();
+          forecastGrid.classList.add("show");
+          toggleText.textContent = "🔮 Hide 7-Day Forecast";
+          forecastVisible = true;
+        } else {
+          forecastGrid.classList.remove("show");
+          toggleText.textContent = "🔮 Show 7-Day Forecast";
+          forecastVisible = false;
+        }
+      }
+
+      // Get user's location
+      function getUserLocation() {
+        const locationWidget = document.getElementById("locationWidget");
+        const locationCoords = document.getElementById("locationCoords");
+
+        if (navigator.geolocation) {
+          locationCoords.innerHTML =
+            '<div class="loading"></div> Getting location...';
+
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              userLocation.lat = position.coords.latitude;
+              userLocation.lon = position.coords.longitude;
+
+              locationCoords.textContent = `${userLocation.lat.toFixed(
+                4
+              )}°, ${userLocation.lon.toFixed(4)}°`;
+
+              // Show success animation
+              locationWidget.style.background = "rgba(16, 185, 129, 0.1)";
+              locationWidget.style.borderColor = "rgba(16, 185, 129, 0.3)";
+
+              setTimeout(() => {
+                locationWidget.style.background = "var(--glass)";
+                locationWidget.style.borderColor = "var(--glass-border)";
+              }, 2000);
+            },
+            (error) => {
+              locationCoords.textContent = "Location access denied";
+              locationWidget.style.background = "rgba(239, 68, 68, 0.1)";
+              locationWidget.style.borderColor = "rgba(239, 68, 68, 0.3)";
+            }
+          );
+        } else {
+          locationCoords.textContent = "Geolocation not supported";
+        }
+      }
+
+      // Refresh moon data with animation
+      function refreshMoonData() {
+        const currentMoon = document.getElementById("currentMoon");
+        currentMoon.style.opacity = "0.5";
+        currentMoon.style.transform = "scale(0.95)";
+
+        setTimeout(() => {
+          updateCurrentMoon();
+          if (forecastVisible) {
+            generateForecast();
+          }
+
+          currentMoon.style.opacity = "1";
+          currentMoon.style.transform = "scale(1)";
+        }, 300);
+      }
+
+      // Initialize the application
+      function initApp() {
+        createStars();
+        updateCurrentMoon();
+        getUserLocation();
+
+        // Auto-refresh every 10 minutes
+        setInterval(updateCurrentMoon, 600000);
+
+        // Add some initial interactivity hints
+        setTimeout(() => {
+          if (!forecastVisible) {
+            const button = document.querySelector(".btn");
+            button.style.animation = "pulse 2s infinite";
+            setTimeout(() => {
+              button.style.animation = "none";
+            }, 6000);
+          }
+        }, 3000);
+      }
+
+      // Initialize when page loads
+      document.addEventListener("DOMContentLoaded", initApp);
+
+      // Add keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "f" || e.key === "F") {
+          toggleForecast();
+        } else if (e.key === "r" || e.key === "R") {
+          refreshMoonData();
+        } else if (e.key === "l" || e.key === "L") {
+          getUserLocation();
+        }
+      });
+
+      // Add touch gestures for mobile
+      let touchStartY = 0;
+      let touchEndY = 0;
+
+      document.addEventListener("touchstart", (e) => {
+        touchStartY = e.changedTouches[0].screenY;
+      });
+
+      document.addEventListener("touchend", (e) => {
+        touchEndY = e.changedTouches[0].screenY;
+        handleSwipe();
+      });
+
+      function handleSwipe() {
+        if (touchEndY < touchStartY - 50) {
+          // Swipe up - show forecast
+          if (!forecastVisible) {
+            toggleForecast();
+          }
+        }
+        if (touchEndY > touchStartY + 50) {
+          // Swipe down - hide forecast
+          if (forecastVisible) {
+            toggleForecast();
+          }
+        }
+      }
+
+      // Advanced features: Moon phase notifications
+      function checkForSpecialPhases() {
+        const today = new Date();
+        const moonData = moonCalc.getMoonPhase(today);
+
+        // Check if it's a special phase (full moon or new moon)
+        if (moonData.name === "Full Moon" || moonData.name === "New Moon") {
+          showNotification(
+            `Tonight is a ${moonData.name}! 🌙`,
+            "special-phase"
+          );
+        }
+      }
+
+      function showNotification(message, type = "info") {
+        const notification = document.createElement("div");
+        notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: var(--glass);
+                border: 1px solid var(--glass-border);
+                border-radius: 12px;
+                padding: 1rem 1.5rem;
+                color: var(--text);
+                backdrop-filter: blur(20px);
+                z-index: 10000;
+                transform: translateX(400px);
+                transition: transform 0.3s ease;
+                max-width: 300px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            `;
+
+        if (type === "special-phase") {
+          notification.style.background = "rgba(245, 158, 11, 0.1)";
+          notification.style.borderColor = "rgba(245, 158, 11, 0.3)";
+        }
+
+        notification.textContent = message;
+        document.body.appendChild(notification);
+
+        // Animate in
+        setTimeout(() => {
+          notification.style.transform = "translateX(0)";
+        }, 100);
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+          notification.style.transform = "translateX(400px)";
+          setTimeout(() => {
+            notification.remove();
+          }, 300);
+        }, 5000);
+      }
+
+      // Performance optimization: Intersection Observer for animations
+      const observeElements = () => {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.style.opacity = "1";
+                entry.target.style.transform = "translateY(0)";
+              }
+            });
+          },
+          {
+            threshold: 0.1,
+          }
+        );
+
+        // Observe elements that need scroll animations
+        document.querySelectorAll(".day-card").forEach((card) => {
+          card.style.opacity = "0";
+          card.style.transform = "translateY(50px)";
+          card.style.transition = "all 0.6s ease";
+          observer.observe(card);
+        });
+      };
+
+      // Call observeElements when forecast is generated
+      const originalGenerateForecast = generateForecast;
+      generateForecast = function () {
+        originalGenerateForecast();
+        setTimeout(observeElements, 100);
+      };
+    </script>
+  </body>
+</html>
